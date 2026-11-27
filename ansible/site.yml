@@ -1,0 +1,22 @@
+---
+- name: Prepare Jenkins build agent
+  hosts: build_agents
+  become: true
+  tasks:
+    - name: Install required packages
+      ansible.builtin.apt:
+        update_cache: true
+        name: [git, python3, python3-venv, docker.io, curl]
+        state: present
+    - name: Ensure Docker service is enabled
+      ansible.builtin.service:
+        name: docker
+        enabled: true
+        state: started
+    - name: Create Jenkins agent workspace
+      ansible.builtin.file:
+        path: /opt/jenkins-agent
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: '0750'
